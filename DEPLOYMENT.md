@@ -5,17 +5,18 @@ This deployment uses Vercel for the React/Vite frontend and Render for FastAPI, 
 ## 1. Deploy the backend on Render
 
 1. Connect the repository to Render and create a Blueprint from `render.yaml`.
-2. The Blueprint creates a private managed PostgreSQL database and paid Render web service. The database is configured for PostgreSQL 17 with the `0.5c-1g` plan; the API uses `0.5c-512mb`. Select the same region for the service and database in Render.
-3. Configure all `sync: false` values when prompted:
+2. Python is pinned by the repository-root `.python-version` (`3.12`) and by Render's higher-precedence `PYTHON_VERSION=3.12.16` Blueprint variable. If the Render Dashboard has an older manual `PYTHON_VERSION` override, change it to `3.12.16`; clear the build cache and redeploy.
+3. The Blueprint creates a private managed PostgreSQL database and paid Render web service. The database is configured for PostgreSQL 17 with the `0.5c-1g` plan; the API uses `0.5c-512mb`. Select the same region for the service and database in Render.
+4. Configure all `sync: false` values when prompted:
    - `JWT_SECRET_KEY`: `python -c "import secrets; print(secrets.token_urlsafe(64))"`
    - `OTP_HMAC_SECRET_KEY`: generate a second, independent value with the same command.
    - `ADMIN_EMAIL`: mailbox for the initial administrator.
    - `FRONTEND_ORIGIN`: exact HTTPS frontend origin, for example `https://app.your-domain.example` (no path or trailing slash).
    - `RESEND_API_KEY` and `EMAIL_FROM`: use a verified sender identity.
    - `GEMINI_API_KEY`: backend-only Gemini key.
-4. The Render pre-deploy command applies all Alembic migrations with `python -m alembic upgrade head`. Migration `0003` enables pgvector (`CREATE EXTENSION IF NOT EXISTS vector`).
-5. The health check is `GET /api/health`; it returns success only when PostgreSQL accepts a readiness query.
-6. After the first successful deploy, open the Render Shell and run `python -m app.cli create-admin` once. Use the same mailbox configured as `ADMIN_EMAIL`; the CLI interactively creates the initial primary Admin and writes its audit record.
+5. The Render pre-deploy command applies all Alembic migrations with `python -m alembic upgrade head`. Migration `0003` enables pgvector (`CREATE EXTENSION IF NOT EXISTS vector`).
+6. The health check is `GET /api/health`; it returns success only when PostgreSQL accepts a readiness query.
+7. After the first successful deploy, open the Render Shell and run `python -m app.cli create-admin` once. Use the same mailbox configured as `ADMIN_EMAIL`; the CLI interactively creates the initial primary Admin and writes its audit record.
 
 The Render disk is mounted at `/var/data/lexforge-documents`; uploads are stored there with private filesystem permissions. The disk is not available during build or pre-deploy commands and is attached to one service instance. Do not enable horizontal scaling for this disk-backed deployment. If multi-instance scaling or zero-downtime deployments are needed, migrate source files to a private object-storage service and keep only opaque object keys in PostgreSQL.
 

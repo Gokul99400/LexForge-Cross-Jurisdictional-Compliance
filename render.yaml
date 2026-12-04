@@ -23,7 +23,7 @@ services:
       sizeGB: 10
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.11
+        value: "3.12.16"
       - key: APP_ENV
         value: production
       - key: DATABASE_URL
@@ -34,6 +34,14 @@ services:
         sync: false
       - key: OTP_HMAC_SECRET_KEY
         sync: false
+      - key: OTP_EXPIRE_MINUTES
+        value: "5"
+      - key: OTP_MAX_ATTEMPTS
+        value: "5"
+      - key: OTP_RESEND_COOLDOWN_SECONDS
+        value: "60"
+      - key: OTP_RESEND_MAX_PER_HOUR
+        value: "3"
       - key: ADMIN_EMAIL
         sync: false
       - key: FRONTEND_ORIGIN
