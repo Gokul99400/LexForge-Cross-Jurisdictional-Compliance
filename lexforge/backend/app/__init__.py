@@ -1,1 +1,0 @@
-"""LexForge FastAPI backend package."""
