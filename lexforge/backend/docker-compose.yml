@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: lexforge-postgres
+    environment:
+      POSTGRES_USER: lexforge
+      POSTGRES_PASSWORD: lexforge_dev_password
+      POSTGRES_DB: lexforge
+    ports:
+      - "5432:5432"
+    volumes:
+      - lexforge_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lexforge -d lexforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  lexforge_pgdata:

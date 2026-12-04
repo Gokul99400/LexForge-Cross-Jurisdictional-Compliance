@@ -1,0 +1,27 @@
+import type { ArchComponent, ArchEdge } from '@/types';
+
+export const components: ArchComponent[] = [
+  { id: 'patient-app', label: 'Patient Application', kind: 'application', x: 0, y: 120, purpose: 'Where patients view records and manage consent.', requirements: ['Show data-use notices', 'Capture consent events'], obligations: ['Patient rights workflows'], evidenceIds: ['EV-006'], jurisdictions: ['India', 'European Union'], status: 'Implemented', tests: ['Consent captured before sharing', 'Rights request submits successfully'] },
+  { id: 'gateway', label: 'API Gateway', kind: 'api', x: 260, y: 120, purpose: 'Single entry point for all clients.', requirements: ['TLS everywhere', 'Rate limiting', 'Request logging'], obligations: ['Security safeguards'], evidenceIds: ['EV-004', 'EV-005'], jurisdictions: ['India', 'European Union'], status: 'Implemented', tests: ['Rejects unauthenticated calls'] },
+  { id: 'iam', label: 'Identity and Access Management', kind: 'security', x: 520, y: 0, purpose: 'Authenticates users and authorises access by role.', requirements: ['MFA for doctors', 'Role-based access', 'Short-lived tokens'], obligations: ['Security safeguards', 'Controlled doctor access'], evidenceIds: ['EV-004'], jurisdictions: ['India', 'European Union'], status: 'In Progress', tests: ['Doctor without MFA is denied', 'Expired token is refused'] },
+  { id: 'data-service', label: 'Patient Data Service', kind: 'application', x: 520, y: 120, purpose: 'Serves patient records after policy checks.', requirements: ['Check legal basis before each read', 'Return minimum necessary fields'], obligations: ['International health-data transfer', 'Special category data'], evidenceIds: ['EV-001', 'EV-002', 'EV-003'], jurisdictions: ['India', 'European Union'], status: 'In Progress', tests: ['Read blocked without recorded legal basis'] },
+  { id: 'consent', label: 'Consent and Legal Basis Registry', kind: 'compliance', x: 800, y: 0, purpose: 'Stores consent and the legal basis for each access.', requirements: ['Versioned consent records', 'Queryable by patient and purpose'], obligations: ['Transfer mechanism documentation', 'Patient rights workflows'], evidenceIds: ['EV-001', 'EV-003'], jurisdictions: ['India', 'European Union'], status: 'Planned', tests: ['Withdrawn consent blocks access'] },
+  { id: 'storage', label: 'Regional Data Storage', kind: 'database', x: 800, y: 120, purpose: 'Primary patient record store located in India.', requirements: ['Region-pinned storage', 'No persistent copies in destination country'], obligations: ['Regional data storage'], evidenceIds: ['EV-007', 'EV-008'], jurisdictions: ['India'], status: 'Implemented', tests: ['Replica region check'] },
+  { id: 'encryption', label: 'Encryption Service', kind: 'security', x: 1080, y: 120, purpose: 'Manages keys and encrypts data at rest and in transit.', requirements: ['Key rotation', 'Keys held in India'], obligations: ['Security safeguards'], evidenceIds: ['EV-004', 'EV-005'], jurisdictions: ['India', 'European Union'], status: 'In Progress', tests: ['Key rotation completes', 'Plaintext never written to disk'] },
+  { id: 'audit', label: 'Access Audit Logging', kind: 'compliance', x: 520, y: 260, purpose: 'Immutable record of who accessed what, when and why.', requirements: ['Log every cross-border read', 'Tamper-evident storage'], obligations: ['Accountability for transfers'], evidenceIds: ['EV-001', 'EV-004'], jurisdictions: ['India', 'European Union'], status: 'Planned', tests: ['Every doctor read creates a log entry'] },
+  { id: 'lifecycle', label: 'Data Lifecycle Service', kind: 'compliance', x: 800, y: 260, purpose: 'Applies retention and erasure rules per record.', requirements: ['Per-jurisdiction retention rules', 'Legal-hold flag'], obligations: ['Retention and erasure'], evidenceIds: ['EV-007', 'EV-008'], jurisdictions: ['India', 'European Union'], status: 'Needs Review', tests: ['Record erased at end of period', 'Legal hold blocks erasure'] },
+  { id: 'incident', label: 'Incident Response Service', kind: 'compliance', x: 1080, y: 260, purpose: 'Detects incidents and starts notification workflows.', requirements: ['Dual-track notification runbook'], obligations: ['Breach notification'], evidenceIds: [], jurisdictions: ['India', 'European Union'], status: 'Planned', tests: ['Tabletop exercise completed'] },
+  { id: 'doctor', label: 'Authorised Doctor Portal', kind: 'external', x: 260, y: 260, purpose: 'Controlled view for authorised doctors in Germany.', requirements: ['Case-based access only', 'Session timeout', 'Watermarked views'], obligations: ['International health-data transfer', 'Controlled doctor access'], evidenceIds: ['EV-001', 'EV-002'], jurisdictions: ['Germany', 'European Union', 'India'], status: 'In Progress', tests: ['Access limited to assigned cases'] },
+];
+export const edges: ArchEdge[] = [
+  { id: 'e1', source: 'patient-app', target: 'gateway', label: 'HTTPS' },
+  { id: 'e2', source: 'gateway', target: 'iam', label: 'AuthN / AuthZ' },
+  { id: 'e3', source: 'gateway', target: 'data-service' },
+  { id: 'e4', source: 'data-service', target: 'storage' },
+  { id: 'e5', source: 'storage', target: 'encryption' },
+  { id: 'e6', source: 'data-service', target: 'consent', label: 'Legal basis check' },
+  { id: 'e7', source: 'data-service', target: 'audit' },
+  { id: 'e8', source: 'doctor', target: 'gateway', label: 'Controlled access' },
+  { id: 'e9', source: 'lifecycle', target: 'storage' },
+  { id: 'e10', source: 'incident', target: 'audit' },
+];
